@@ -1,0 +1,142 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(uuid())
+  name      String   @unique
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  balance   UserBalance?
+  gameStore UserGameStore?
+
+  @@index([id])
+  @@index([token])
+  @@map("users")
+}
+
+model UserBalance {
+  id              String @id @default(uuid())
+  userId          String @unique
+  cash            Float
+  techDebt        Float
+  developingSpeed Float
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id])
+
+  @@index([id])
+  @@index([userId])
+  @@map("user_balances")
+}
+
+model UserGameStore {
+  id        String   @id @default(uuid())
+  userId    String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id])
+
+  rounds UserGameStoreRound[]
+
+  passive_cash            Float
+  passive_developingSpeed Float
+
+  finished Boolean @default(false)
+
+  @@index([id])
+  @@index([userId])
+  @@map("user_game_stores")
+}
+
+model UserGameStoreRound {
+  id              String         @id @default(uuid())
+  roundId         String
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  userGameStore   UserGameStore? @relation(fields: [userGameStoreId], references: [id])
+  userGameStoreId String
+
+  quizChoices UserGameStoreRoundQuizChoice[]
+  projects    UserGameStoreProject[]
+  actions     UserGameStoreAction[]
+  events      UserGameStoreEvent[]
+
+  start_cash            Float @default(0)
+  start_techDebt        Float @default(0)
+  start_developingSpeed Float @default(0)
+
+  earned_cash            Float
+  earned_techDebt        Float
+  earned_developingSpeed Float
+
+  @@index([id])
+  @@index([roundId])
+  @@index([userGameStoreId])
+  @@map("user_game_store_rounds")
+}
+
+model UserGameStoreRoundQuizChoice {
+  id                   String              @id @default(uuid())
+  createdAt            DateTime            @default(now())
+  updatedAt            DateTime            @updatedAt
+  UserGameStoreRound   UserGameStoreRound? @relation(fields: [userGameStoreRoundId], references: [id])
+  userGameStoreRoundId String?
+
+  unitId String
+
+  @@index([id])
+  @@index([userGameStoreRoundId])
+  @@map("user_game_store_round_quiz_choices")
+}
+
+model UserGameStoreEvent {
+  id                   String              @id @default(uuid())
+  createdAt            DateTime            @default(now())
+  updatedAt            DateTime            @updatedAt
+  userGameStoreRound   UserGameStoreRound? @relation(fields: [userGameStoreRoundId], references: [id])
+  userGameStoreRoundId String?
+
+  eventId String
+
+  @@index([id])
+  @@index([userGameStoreRoundId])
+  @@map("user_game_store_events")
+}
+
+model UserGameStoreProject {
+  id                   String              @id @default(uuid())
+  createdAt            DateTime            @default(now())
+  updatedAt            DateTime            @updatedAt
+  userGameStoreRound   UserGameStoreRound? @relation(fields: [userGameStoreRoundId], references: [id])
+  userGameStoreRoundId String?
+
+  projectId String
+
+  @@index([id])
+  @@index([userGameStoreRoundId])
+  @@map("user_game_store_projects")
+}
+
+model UserGameStoreAction {
+  id                   String              @id @default(uuid())
+  createdAt            DateTime            @default(now())
+  updatedAt            DateTime            @updatedAt
+  UserGameStoreRound   UserGameStoreRound? @relation(fields: [userGameStoreRoundId], references: [id])
+  userGameStoreRoundId String?
+
+  actionId String
+
+  @@index([id])
+  @@index([userGameStoreRoundId])
+  @@map("user_game_store_actions")
+}

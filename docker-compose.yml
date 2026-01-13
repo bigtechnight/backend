@@ -1,0 +1,22 @@
+services:
+  backend_production:
+    container_name: bigtechnight-backend-production
+    build:
+      context: ./
+      dockerfile: Dockerfile
+    restart: on-failure
+    environment:
+      - APP_ENV=${APP_ENV}
+      - DATABASE_URL=file:/backend/data/database.db
+    volumes:
+      - database_data:/backend/data
+    networks:
+      - backend_production_network
+
+volumes:
+  database_data:
+
+networks:
+  backend_production_network:
+    name: bigtechnight-production
+    external: true

@@ -1,0 +1,22 @@
+services:
+  backend_unstable:
+    container_name: bigtechnight-backend-unstable
+    build:
+      context: ./
+      dockerfile: Dockerfile
+    restart: on-failure
+    environment:
+      - APP_ENV=${APP_ENV}
+      - DATABASE_URL=file:/backend/data/database.db
+    volumes:
+      - database_data_unstable:/backend/data
+    networks:
+      - backend_unstable_network
+
+volumes:
+  database_data_unstable:
+
+networks:
+  backend_unstable_network:
+    name: bigtechnight-unstable
+    external: true
